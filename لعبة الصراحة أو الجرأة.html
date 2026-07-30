@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<!-- saved from url=(0063)file:///C:/Users/THINK/Downloads/gemini-code-1785452402764.html -->
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لعبة الصراحة أو الجرأة</title>
+    <link href="./لعبة الصراحة أو الجرأة_files/css2" rel="stylesheet">
+    <style>
+        /* المتغيرات الجمالية للألوان */
+        :root {
+            --bg-color: #12122b;
+            --blue-neon: #00f3ff;
+            --red-neon: #ff003c;
+            --green-neon: #00ff73;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-color: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            background-image: radial-gradient(circle at 50% 50%, #1f1f47, #12122b);
+        }
+
+        /* نظام الشاشات */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            text-align: center;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* النصوص والعناوين */
+        h1 { font-size: 2.5rem; margin-bottom: 20px; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+        p.subtitle { font-size: 1.2rem; margin-bottom: 30px; opacity: 0.8; }
+        .challenge-text { font-size: 1.5rem; font-weight: 700; background: var(--card-bg); padding: 30px 20px; border-radius: 15px; margin: 20px 0; border: 1px solid rgba(255,255,255,0.1); width: 100%; max-width: 400px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+
+        /* الأزرار التفاعلية */
+        .btn {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 15px 40px;
+            margin: 10px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.1s, box-shadow 0.2s;
+            width: 100%;
+            max-width: 300px;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-primary { background: linear-gradient(45deg, #6a11cb, #2575fc); box-shadow: 0 4px 15px rgba(37, 117, 252, 0.4); }
+        .btn-blue { background: var(--blue-neon); color: #000; box-shadow: 0 0 15px var(--blue-neon); }
+        .btn-red { background: var(--red-neon); box-shadow: 0 0 15px var(--red-neon); }
+        .btn-green { background: var(--green-neon); color: #000; box-shadow: 0 0 15px var(--green-neon); }
+        
+        /* العصا الدوارة ذات القطبين */
+        .stick-area {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .stick {
+            position: absolute;
+            width: 25px;
+            height: 260px;
+            background: linear-gradient(to bottom, var(--blue-neon) 50%, var(--red-neon) 50%);
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+            transition: transform cubic-bezier(0.1, 0.8, 0.1, 1);
+            z-index: 10;
+        }
+        .pole-icon {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            background: var(--bg-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid;
+        }
+        .icon-top { top: 5px; border-color: var(--blue-neon); box-shadow: 0 0 10px var(--blue-neon); }
+        .icon-bottom { bottom: 5px; border-color: var(--red-neon); box-shadow: 0 0 10px var(--red-neon); }
+        .stick-center {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #fff;
+            border-radius: 50%;
+            z-index: 11;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        /* رسالة تحديد الأدوار */
+        .role-msg {
+            display: none;
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-right: 4px solid var(--red-neon);
+        }
+
+        /* عجلة العقاب الصغرى */
+        .mini-wheel {
+            font-size: 4rem;
+            animation: shake 0.5s infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-15deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* قصاصات الورق للاحتفال (Confetti) */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            top: -10px;
+            z-index: 999;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- المرحلة 1: اختيار الوضع -->
+    <div id="screen-mode" class="screen">
+        <h1>صراحة 🎤 أو جرأة ❓</h1>
+        <p class="subtitle">اختر نوع الجلسة لنبدأ اللعب</p>
+        <button class="btn btn-primary" onclick="startGame(&#39;family&#39;)">👨‍👩‍👧‍👦 جلسة عائلية</button>
+        <button class="btn btn-primary" onclick="startGame(&#39;friends&#39;)">🤪 أصدقاء (مجنونة)</button>
+    </div>
+
+    <!-- المرحلة 2 و 3: العصا الدوارة وتحديد الأدوار -->
+    <div id="screen-spin" class="screen">
+        <h2>اضغط لتدوير العصا</h2>
+        <div class="stick-area">
+            <div class="stick" id="stick" style="transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1); transform: rotate(7737deg);">
+                <div class="pole-icon icon-top">🎤</div>
+                <div class="pole-icon icon-bottom">❓</div>
+            </div>
+            <div class="stick-center"></div>
+        </div>
+        <button class="btn btn-primary" id="spin-btn" onclick="spinStick()" style="display: none;">تدوير العصا 🔄</button>
+        <div class="role-msg" id="role-msg" style="display: block;">
+            <p><span style="color:var(--blue-neon)">صاحب الميكروفون الأزرق</span>: هو السائل.</p>
+            <p><span style="color:var(--red-neon)">صاحب الاستفهام الأحمر</span>: يمسك الهاتف ليختار.</p>
+        </div>
+        <button class="btn btn-red" id="start-turn-btn" style="display: block;" onclick="showScreen(&#39;screen-choice&#39;)">البدء للمجيب 🚀</button>
+    </div>
+
+    <!-- المرحلة 4: الاختيار (صراحة أم جرأة) -->
+    <div id="screen-choice" class="screen active">
+        <h1>دور المجيب 🎯</h1>
+        <p class="subtitle">اختر بعناية.. لا تراجع!</p>
+        <button class="btn btn-blue" style="height: 100px; font-size: 2rem;" onclick="generateChallenge(&#39;truth&#39;)">صراحة 🎤</button>
+        <button class="btn btn-red" style="height: 100px; font-size: 2rem;" onclick="generateChallenge(&#39;dare&#39;)">جرأة 🔥</button>
+    </div>
+
+    <!-- المرحلة 5: ظهور التحدي -->
+    <div id="screen-challenge" class="screen">
+        <h2 id="challenge-type-title" style="color: var(--red-neon);">تحدي الجرأة 🔥</h2>
+        <div class="challenge-text" id="challenge-text">اغمض عينيك، وابحث عن مفتاح مخفي في الغرفة زحفاً بناءً على توجيهات (بارد، حار) فقط.</div>
+        <p class="subtitle" style="font-size:1rem; color:#aaa;">(قم بإعطاء الهاتف للسائل للتقييم)</p>
+        <button class="btn btn-primary" onclick="showScreen(&#39;screen-eval&#39;)">انتقل للتقييم ⚖️</button>
+    </div>
+
+    <!-- المرحلة 6: شاشة التقييم (للسائل) -->
+    <div id="screen-eval" class="screen">
+        <h1>حكم السائل ⚖️</h1>
+        <p class="subtitle">هل نفذ المجيب التحدي بنجاح؟</p>
+        <button class="btn btn-green" onclick="handleWin()">✅ نعم، ربح (جاوب/نفذ)</button>
+        <button class="btn btn-red" onclick="handleLose()">❌ لا، خسر / تخطى</button>
+    </div>
+
+    <!-- المرحلة 7: العقاب الخفيف -->
+    <div id="screen-penalty" class="screen">
+        <h1 style="color: var(--red-neon);">عقاب خفيف ⚠️</h1>
+        <div class="mini-wheel">🎡</div>
+        <div class="challenge-text" id="penalty-text" style="border-color: var(--red-neon);">اشرب كأس ماء كامل في أقل من 10 ثوانٍ.</div>
+        <button class="btn btn-primary" onclick="resetRound()">العودة للعصا 🔄</button>
+    </div>
+
+    <!-- قسم السكربت والبرمجة -->
+    <script>
+        // ==========================================
+        // 1. نظام الصوت والاهتزاز (Audio & Haptics)
+        // ==========================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(frequency, type, duration, vol=0.1) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        const sounds = {
+            tick: () => playTone(800, 'sine', 0.1, 0.05),
+            ding: () => playTone(1200, 'triangle', 0.5, 0.2),
+            win: () => {
+                playTone(523.25, 'square', 0.1); // C5
+                setTimeout(() => playTone(659.25, 'square', 0.1), 100); // E5
+                setTimeout(() => playTone(783.99, 'square', 0.3), 200); // G5
+            },
+            lose: () => {
+                playTone(300, 'sawtooth', 0.3);
+                setTimeout(() => playTone(250, 'sawtooth', 0.4), 300);
+            }
+        };
+
+        function vibrate(pattern) {
+            if (navigator.vibrate) navigator.vibrate(pattern);
+        }
+
+        // ==========================================
+        // 2. قاعدة البيانات (Data Structure)
+        // ==========================================
+        const db = {
+            family: {
+                truth: [
+                    "لو طلبنا منك الاستغناء عن هاتفك أو الشخص الجالس يمينك لأسبوع، ماذا تختار؟",
+                    "ما هي العادة الغريبة أو المضحكة التي تفعلها عندما تكون وحدك في المنزل؟",
+                    "إذا كان بإمكانك تغيير اسمك ليوم واحد، ماذا ستختار ولماذا؟",
+                    "ما هو أغبى كذبة كذبتها للتهرب من موعد أو عزيمة؟",
+                    "أخبرنا عن أسوأ هدية تلقيتها في حياتك دون أن تجرح مشاعر أحد."
+                ],
+                dare: [
+                    "استخدم وسادة أو غطاء كملابس، وقم بعمل عرض أزياء في وسط الغرفة.",
+                    "تحدث بلهجة مختلفة (مثلاً مصرية أو سورية) حتى يمر دورك مرتين.",
+                    "تجمّد في وضعية مضحكة يختارها السائل لمدة دقيقة كاملة دون أن تضحك.",
+                    "قم بالتعليق الرياضي بحماس على حركة شخصين في الغرفة لمدة دقيقة.",
+                    "قلّد مشية وصوت البطريق وهو غاضب ويبحث عن طعامه لمدة 30 ثانية."
+                ]
+            },
+            friends: {
+                truth: [
+                    "لو أتيحت لك فرصة قراءة رسائل هاتف أحد الجالسين دون أن يعرف، هاتف مَن تختار؟",
+                    "من هو الشخص الموجود في هذه الغرفة الذي تعتقد أنه يخفي أكبر عدد من الأسرار؟",
+                    "ما هو أكثر موقف محرج حدث لك في مكان عام وتتمنى أن تمحيه من ذاكرتك؟",
+                    "هل سبق أن أرسلت رسالة بالخطأ لشخص تتحدث عنه بالسوء؟ وماذا حدث؟",
+                    "اعترف بشيء أكلته في الماضي وكان منتهي الصلاحية أو غريباً جداً ولم تخبر أحداً."
+                ],
+                dare: [
+                    "اجعل الشخص الذي أمامك يتحدث بلغة غير مفهومة وعليك أن تترجم كلامه بجدية.",
+                    "تصرف وتحدث مثل إنسان آلي بطاريته على وشك النفاد حتى يحين دورك القادم.",
+                    "غنِّ مقطعاً من أغنية مفضلة لديك بطريقة الأوبرا وبصوت عالٍ جداً.",
+                    "قلد كل حركة يقوم بها 'السائل' لمدة دقيقة كاملة كأنك انعكاسه في المرآة.",
+                    "اغمض عينيك، وابحث عن مفتاح مخفي في الغرفة زحفاً بناءً على توجيهات (بارد، حار) فقط."
+                ]
+            },
+            penalties: [
+                "اشرب كأس ماء كامل في أقل من 10 ثوانٍ.",
+                "قف على قدم واحدة وارفع يديك في الهواء لمدة دقيقة.",
+                "تخيل أنك تأكل ليمونة حامضة جداً ومثّل ردة فعلك بوجهك لمدة 20 ثانية.",
+                "الصمت الإجباري: ممنوع عليك التحدث نهائياً حتى يحين دورك القادم.",
+                "قدم اعتذاراً رسمياً ومبالغاً فيه لأصغر شخص في الغرفة لأنك 'لم تستطع إكمال التحدي'."
+            ]
+        };
+
+        let currentCategory = 'family';
+        let currentRotation = 0;
+
+        // دالة لخلط المصفوفات (Shuffle)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // ==========================================
+        // 3. حلقة اللعب والانتقالات (Game Loop)
+        // ==========================================
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame(mode) {
+            currentCategory = mode;
+            // تجهيز الأسئلة بخلطها
+            shuffle(db[currentCategory].truth);
+            shuffle(db[currentCategory].dare);
+            shuffle(db.penalties);
+            showScreen('screen-spin');
+            
+            // تفعيل نظام الصوت مبدئياً
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function spinStick() {
+            const stick = document.getElementById('stick');
+            const btn = document.getElementById('spin-btn');
+            const roleMsg = document.getElementById('role-msg');
+            const startBtn = document.getElementById('start-turn-btn');
+
+            btn.style.display = 'none';
+            roleMsg.style.display = 'none';
+            startBtn.style.display = 'none';
+
+            // حساب دوران عشوائي جديد (بين 1800 و 3600 درجة - 5 إلى 10 لفات)
+            const randomExtraRotation = Math.floor(Math.random() * 1800) + 1800;
+            currentRotation += randomExtraRotation;
+            
+            stick.style.transition = 'transform 3s cubic-bezier(0.25, 0.1, 0.25, 1)';
+            stick.style.transform = `rotate(${currentRotation}deg)`;
+
+            // محاكاة صوت "تيك تيك" والاهتزاز أثناء الدوران
+            let spinTime = 0;
+            const spinInterval = setInterval(() => {
+                sounds.tick();
+                vibrate(20);
+                spinTime += 200;
+                if (spinTime >= 2800) clearInterval(spinInterval);
+            }, 200);
+
+            // عند توقف العصا
+            setTimeout(() => {
+                sounds.ding();
+                vibrate([100, 50, 100]);
+                roleMsg.style.display = 'block';
+                startBtn.style.display = 'block';
+            }, 3000);
+        }
+
+        function getChallengeText(type) {
+            const list = db[currentCategory][type];
+            // سحب العنصر الأول، وإعادته للنهاية لكي لا تنتهي الأسئلة
+            const item = list.shift();
+            list.push(item);
+            return item;
+        }
+
+        function generateChallenge(type) {
+            const textElement = document.getElementById('challenge-text');
+            const titleElement = document.getElementById('challenge-type-title');
+            
+            if (type === 'truth') {
+                titleElement.innerText = "سؤال الصراحة 🎤";
+                titleElement.style.color = "var(--blue-neon)";
+            } else {
+                titleElement.innerText = "تحدي الجرأة 🔥";
+                titleElement.style.color = "var(--red-neon)";
+            }
+
+            textElement.innerText = getChallengeText(type);
+            showScreen('screen-challenge');
+        }
+
+        function handleWin() {
+            sounds.win();
+            vibrate([200, 100, 200]);
+            createConfetti();
+            setTimeout(() => {
+                resetRound();
+            }, 3000); // الانتظار 3 ثواني للاحتفال قبل العودة
+        }
+
+        function handleLose() {
+            sounds.lose();
+            vibrate([300, 100, 300]);
+            
+            // سحب عقاب
+            const penaltyItem = db.penalties.shift();
+            db.penalties.push(penaltyItem);
+            document.getElementById('penalty-text').innerText = penaltyItem;
+            
+            showScreen('screen-penalty');
+        }
+
+        function resetRound() {
+            // إعادة الواجهة للوضع الأولي للعصا
+            document.getElementById('spin-btn').style.display = 'block';
+            document.getElementById('role-msg').style.display = 'none';
+            document.getElementById('start-turn-btn').style.display = 'none';
+            showScreen('screen-spin');
+        }
+
+        // ==========================================
+        // 4. تأثيرات بصرية (Confetti)
+        // ==========================================
+        function createConfetti() {
+            const colors = ['#00f3ff', '#ff003c', '#00ff73', '#ffd700'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.opacity = Math.random();
+                document.body.appendChild(confetti);
+
+                // إزالة العنصر بعد انتهاء الحركة
+                setTimeout(() => {
+                    confetti.remove();
+                }, 4000);
+            }
+        }
+    </script>
+
+</body></html>
